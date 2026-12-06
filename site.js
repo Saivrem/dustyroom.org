@@ -98,6 +98,11 @@ async function loadDownloads(panel) {
 
     function selectDetected() {
         if (manual) return;
+        if (detected === 'mac') {
+            const macPlatforms = [...platforms.keys()].filter(id => id.startsWith('mac-'));
+            select.value = macPlatforms.length === 1 ? macPlatforms[0] : '';
+            return;
+        }
         select.value = platforms.has(detected) ? detected : '';
     }
 
