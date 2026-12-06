@@ -20,18 +20,19 @@ header { border-bottom:1px solid var(--line) }
 nav,main,footer { width:min(1240px,90%); margin-inline:auto }
 nav,footer,.links,.links a,.brand,.kind,.download summary,.mac summary { display:flex; align-items:center }
 nav { height:76px; justify-content:space-between }
-.brand { gap:10px; font:600 25px Georgia,serif; letter-spacing:-1.2px }
-.brand i { display:block; width:23px; height:23px; border:2px solid currentColor; border-radius:50% 50% 42% 35%; transform:rotate(-25deg); box-shadow:inset 5px -2px 0 var(--accent) }
+.brand { gap:9px; font:500 27px/1.1 ui-rounded,"Avenir Next","Trebuchet MS",sans-serif; letter-spacing:-1.3px }
+.studio-mark { width:36px; height:36px; display:block }
 .links { gap:12px }
 .links a { gap:7px; font-size:14px; font-weight:600; padding:6px 9px; border-radius:7px }
 .links img,.kind img { width:24px;height:24px; object-fit:contain }
 .links a:hover,.links a[aria-current] { background:var(--panel); color:var(--accent) }
 #theme { color:var(--ink); background:transparent; border:1px solid var(--line); width:36px; height:36px; margin-left:8px; border-radius:50%; cursor:pointer; font-size:23px; line-height:1 }
 .intro { margin:clamp(38px,6vw,82px) 0 34px }
-h1,h2,p,figure { margin:0 }
-h1,h2 { font-family:Georgia,"Times New Roman",serif; font-weight:400; line-height:1.07 }
+h1,h2,h3,p,figure { margin:0 }
+h1,h2,h3 { font-family:Georgia,"Times New Roman",serif; font-weight:400; line-height:1.07 }
 h1 { font-size:clamp(56px,7.4vw,108px); letter-spacing:-.058em }
 em { color:var(--accent); font-weight:400 }
+.intro p { max-width:65ch }
 .intro p,.copy p { color:var(--quiet); margin-top:15px; font-size:clamp(16px,1.6vw,20px) }
 .cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px }
 .card { display:block; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--panel) }
@@ -73,3 +74,21 @@ summary::-webkit-details-marker { display:none }
 }
 @media(max-width:380px) { .links img { display:none } }
 @media(prefers-reduced-motion:reduce) { .screen { transition:none } }
+.intro h3 { font-size:clamp(26px,3vw,38px); letter-spacing:-.035em }
+.cards { grid-template-columns:1fr; gap:32px }
+.card { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:center; background:transparent; border:0; border-radius:0 }
+.card .stage { border-radius:10px }
+.card.notes { grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) }
+.card.notes .stage { grid-column:2; grid-row:1 }
+.card.notes .caption { grid-column:1; grid-row:1 }
+.caption { padding:24px clamp(20px,4vw,64px) }
+.caption p { max-width:40ch; font-size:17px }
+.arrow { position:static; margin-top:16px }
+.languages { display:flex; align-items:center; gap:12px }
+.languages a { padding:6px 2px }
+.languages a[aria-current] { color:var(--ink); text-decoration:underline; text-underline-offset:4px }
+@media(max-width:720px) {
+  .card,.card.notes { display:flex; flex-direction:column; align-items:stretch }
+  .caption { padding:16px 0 }
+  .arrow { position:absolute; right:0; top:20px; margin:0 }
+}

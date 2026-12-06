@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="tile" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#344052"/><stop offset="1" stop-color="#18202d"/></linearGradient>
+    <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#ffdf9f"/><stop offset="1" stop-color="#bb874b"/></linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#tile)" stroke="#77808b" stroke-width="1.5"/>
+  <path d="M14 48V29a18 18 0 0 1 36 0v19Z" fill="#131b29" stroke="url(#wood)" stroke-width="3"/>
+  <path d="M17 46V30a15 15 0 0 1 30 0v16Z" fill="#263449"/>
+  <path d="M34 17a8 8 0 0 0 10 10 8 8 0 0 1-10-10Z" fill="#ffda95"/>
+  <path d="m24 22 .8 2.1 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z" fill="#fff0c8"/>
+  <path d="M17 40q8-7 16-2t14-3v11H17Z" fill="#425264"/>
+  <path d="M32 13v34M15 32h34" fill="none" stroke="#deb77e" stroke-width="2"/>
+  <path d="M10 47h44v4H10z" fill="url(#wood)"/><path d="M15 53h34" stroke="#80715d" stroke-width="2" stroke-linecap="round"/>
+</svg>
