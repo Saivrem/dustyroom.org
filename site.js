@@ -13,6 +13,8 @@ function guessPlatform(nav, hints = {}) {
     if (nav.userAgentData?.mobile || /Android|iPhone|iPad|iPod/i.test(ua) ||
         (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1)) return '';
     const os = nav.userAgentData?.platform || nav.platform || ua;
+    if (/CrOS|Chrome OS/i.test(os + ' ' + ua)) return 'chromeos';
+    if (/FreeBSD/i.test(os + ' ' + ua)) return 'freebsd';
     const mac = /mac/i.test(os);
     const family = mac ? 'mac' : /win/i.test(os) ? 'windows' : /linux/i.test(os) ? 'linux' : '';
     if (!family) return '';
@@ -22,7 +24,7 @@ function guessPlatform(nav, hints = {}) {
     let arch = '';
     if (/arm/i.test(cpu) && hints.bitness === '64') arch = 'arm64';
     else if (/x86/i.test(cpu) && hints.bitness === '64') arch = 'x64';
-    else if (!mac && !cpu) {
+    else if (!mac && !cpu && !nav.userAgentData && !/Chrome\//i.test(ua)) {
         if (/aarch64|arm64/i.test(ua)) arch = 'arm64';
         else if (/x86_64|Win64|WOW64|amd64|x64/i.test(ua)) arch = 'x64';
     }
@@ -58,9 +60,23 @@ async function loadDownloads(panel) {
         packages.replaceChildren();
         if (failed) return note(say('Open GitHub below for the latest downloads.', 'Актуальные сборки доступны по ссылке на GitHub ниже.'));
         if (!loaded) return note(say('Loading release…', 'Загружаем релиз…'));
-        if (!platform) return note(say('Choose the computer you want to download for.', 'Выбери компьютер, для которого нужна сборка.'));
+        if (!platform) {
+            const prompt = say('Which computer are you downloading for?', 'Для какого компьютера скачать?');
+            if (manual || !detected) return note(prompt);
+            const [os, arch] = detected.split('-');
+            const available = [...platforms].filter(([id]) => id.startsWith(os + '-'));
+            if (arch || !available.length) {
+                const name = {mac: 'macOS', windows: 'Windows', linux: 'Linux', chromeos: 'ChromeOS', freebsd: 'FreeBSD'}[os];
+                const chip = os === 'mac' && arch === 'x64' ? 'Intel' : arch;
+                const device = chip ? name + ' · ' + chip : name;
+                return note(say('This release has no native build for ', 'В этом релизе нет сборки для ') + device + '. ' + prompt);
+            }
+            const options = available.map(([, label]) => label).join(', ');
+            note(say('Available for ', 'Доступные сборки: ') + options + '.');
+            if (os === 'mac') note(say('Check your chip in  → About This Mac.', 'Посмотри модель чипа в  → «Об этом Mac».'));
+            return;
+        }
         const builds = assets.filter(build => build.platform === platform);
-        if (!manual && detected === 'mac') note(say('Check your chip in  → About This Mac.', 'Посмотри модель чипа в  → «Об этом Mac».'));
         for (const [i, build] of builds.entries()) {
             const link = document.createElement('a');
             link.href = build.url;
@@ -82,8 +98,7 @@ async function loadDownloads(panel) {
 
     function selectDetected() {
         if (manual) return;
-        const family = [...platforms.keys()].filter(id => id.startsWith(detected + '-'));
-        select.value = platforms.has(detected) ? detected : family.length === 1 ? family[0] : '';
+        select.value = platforms.has(detected) ? detected : '';
     }
 
     select.addEventListener('change', () => { manual = true; render(); });
