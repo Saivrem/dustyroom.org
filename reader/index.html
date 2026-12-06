@@ -28,18 +28,31 @@
             <h1>Yonaka <em>Reader</em></h1>
             <h2>Two pages, one spread.</h2>
             <p>Choose your reading direction, fit the pages to your screen and bookmark a spread to come back to it.</p>
-            <details class="download" data-product="reader">
-                <summary>Download <span>⌄</span></summary>
-                <div class="choices">
-                    <div class="assets"></div>
-                    <a href="https://github.com/Saivrem/yonaka-reader/releases/latest">View the latest release on GitHub
-                        ↗</a></div>
-            </details>
+            <section class="download" data-product="reader" aria-label="Downloads">
+                <div class="platform-control" hidden>
+                    <label for="platform">Platform</label>
+                    <select id="platform">
+                        <option value="">Choose a computer</option>
+                        <option value="mac">macOS</option>
+                        <option value="mac-arm64">macOS · Apple Silicon</option>
+                        <option value="mac-x64">macOS · Intel</option>
+                        <option value="windows">Windows</option>
+                        <option value="windows-x64">Windows · x64</option>
+                        <option value="windows-arm64">Windows · ARM64</option>
+                        <option value="linux">Linux</option>
+                        <option value="linux-x64">Linux · x64</option>
+                        <option value="linux-arm64">Linux · ARM64</option>
+                    </select>
+                    <span class="version"></span>
+                </div>
+                <div class="packages" aria-live="polite"></div>
+                <a class="release-link" href="https://github.com/Saivrem/yonaka-reader/releases/latest">All files on GitHub ↗</a>
+            </section>
         </div>
         <figure class="stage"><a aria-label="View the full-size screenshot" href="../assets/reader.webp"><img
                 alt="A two-page manga spread in Yonaka Reader" class="screen" src="../assets/reader.webp"></a></figure>
     </article>
-    <details class="mac">
+    <details class="mac" id="mac-help">
         <summary>Opening the app on macOS <span>＋</span></summary>
         <p>The Apple Silicon build is not notarized by Apple. Download the DMG from the official release, drag the app
             into Applications and try opening it.</p>

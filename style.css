@@ -60,7 +60,7 @@ nav, main, footer {
     margin-inline: auto
 }
 
-nav, footer, .links, .links a, .brand, .kind, .download summary, .mac summary {
+nav, footer, .links, .links a, .brand, .kind,  .mac summary {
     display: flex;
     align-items: center
 }
@@ -316,7 +316,7 @@ summary::-webkit-details-marker {
     display: none
 }
 
-.download summary {
+.packages .primary {
     background: var(--ink);
     color: var(--bg);
     border-radius: 6px;
@@ -325,17 +325,13 @@ summary::-webkit-details-marker {
     font-weight: 650
 }
 
-.choices {
-    padding: 5px 0
-}
-
-.choices a {
-    display: block;
-    padding: 5px 0;
-    color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 3px
-}
+[hidden] { display: none !important }
+.platform-control, .packages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px }
+.platform-control select { font: inherit; max-width: 100%; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px }
+.platform-control label, .version, .release-link { font-size: 14px; color: var(--quiet) }
+.packages { margin-block: 12px }
+.packages small { flex-basis: 100%; color: var(--quiet) }
+.packages a:not(.primary), .release-link { text-decoration: underline; text-underline-offset: 3px }
 
 .mac {
     border-block: 1px solid var(--line);

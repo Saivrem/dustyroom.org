@@ -28,18 +28,31 @@
             <h2>Тетрадь под твою руку.</h2>
             <p>Выбирай бумагу, пиши пером с нажимом и сохраняй страницы в TIFF. Тетрадь можно открыть и в другой
                 программе.</p>
-            <details class="download" data-product="notes">
-                <summary>Скачать <span>⌄</span></summary>
-                <div class="choices">
-                    <div class="assets"></div>
-                    <a href="https://github.com/Saivrem/yonaka-notes/releases/latest">Открыть релиз на GitHub ↗</a>
+            <section class="download" data-product="notes" aria-label="Скачать">
+                <div class="platform-control" hidden>
+                    <label for="platform">Платформа</label>
+                    <select id="platform">
+                        <option value="">Выбери компьютер</option>
+                        <option value="mac">macOS</option>
+                        <option value="mac-arm64">macOS · Apple Silicon</option>
+                        <option value="mac-x64">macOS · Intel</option>
+                        <option value="windows">Windows</option>
+                        <option value="windows-x64">Windows · x64</option>
+                        <option value="windows-arm64">Windows · ARM64</option>
+                        <option value="linux">Linux</option>
+                        <option value="linux-x64">Linux · x64</option>
+                        <option value="linux-arm64">Linux · ARM64</option>
+                    </select>
+                    <span class="version"></span>
                 </div>
-            </details>
+                <div class="packages" aria-live="polite"></div>
+                <a class="release-link" href="https://github.com/Saivrem/yonaka-notes/releases/latest">Все файлы на GitHub ↗</a>
+            </section>
         </div>
         <figure class="stage"><a aria-label="Открыть скриншот в полном размере" href="../../assets/notes.webp"><img
                 alt="Рукописная страница в Yonaka Notes" class="screen" src="../../assets/notes.webp"></a></figure>
     </article>
-    <details class="mac">
+    <details class="mac" id="mac-help">
         <summary>Первый запуск на macOS <span>＋</span></summary>
         <p>Сборка для Apple Silicon распространяется без заверения Apple. Скачай DMG из официального релиза, перенеси
             приложение в «Программы» и попробуй открыть.</p>

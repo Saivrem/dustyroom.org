@@ -8,38 +8,101 @@ document.querySelector('#theme').addEventListener('click', () => {
     }
 });
 
-function label(name) {
-    if (name.endsWith('.dmg')) return 'macOS · Apple Silicon · DMG';
-    if (name.endsWith('.msi')) return 'Windows · x64 · MSI';
-    if (name.endsWith('-windows-x64.zip')) return 'Windows · x64 · ZIP';
-    if (name.endsWith('.deb')) return 'Linux · x64 · DEB';
-    if (name.endsWith('.tar.gz')) return 'Linux · x64 · tar.gz';
-    if (name.endsWith('.jar')) {
-        if (name.includes('macos-arm64')) return 'macOS · Apple Silicon · JAR';
-        if (name.includes('linux-x64')) return 'Linux · x64 · JAR';
-        return 'Java · JAR';
+function guessPlatform(nav, hints = {}) {
+    const ua = nav.userAgent;
+    if (nav.userAgentData?.mobile || /Android|iPhone|iPad|iPod/i.test(ua) ||
+        (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1)) return '';
+    const os = nav.userAgentData?.platform || nav.platform || ua;
+    const mac = /mac/i.test(os);
+    const family = mac ? 'mac' : /win/i.test(os) ? 'windows' : /linux/i.test(os) ? 'linux' : '';
+    if (!family) return '';
+
+    // Safari reports Intel on Apple Silicon as well. Only use explicit CPU evidence on macOS.
+    const cpu = hints.architecture || '';
+    let arch = '';
+    if (/arm/i.test(cpu) && hints.bitness === '64') arch = 'arm64';
+    else if (/x86/i.test(cpu) && hints.bitness === '64') arch = 'x64';
+    else if (!mac && !cpu) {
+        if (/aarch64|arm64/i.test(ua)) arch = 'arm64';
+        else if (/x86_64|Win64|WOW64|amd64|x64/i.test(ua)) arch = 'x64';
     }
+    if (arch) return family + '-' + arch;
+    return family;
 }
 
-async function loadDownloads(menu) {
-    const repo = 'Saivrem/yonaka-' + menu.dataset.product;
-    try {
-        const response = await fetch('https://api.github.com/repos/' + repo + '/releases/latest');
-        if (!response.ok) return;
-        const release = await response.json();
-        const links = [];
-        for (const asset of release.assets) {
-            const text = label(asset.name);
-            if (!text || !asset.browser_download_url.startsWith('https://github.com/' + repo + '/releases/download/')) continue;
-            const link = document.createElement('a');
-            link.textContent = text;
-            link.href = asset.browser_download_url;
-            links.push(link);
-        }
-        links.sort((a, b) => a.textContent.localeCompare(b.textContent));
-        menu.querySelector('.assets').replaceChildren(...links);
-    } catch { /* The static latest-release link stays available. */
+async function loadDownloads(panel) {
+    const repo = 'Saivrem/yonaka-' + panel.dataset.product;
+    const select = panel.querySelector('select');
+    const packages = panel.querySelector('.packages');
+    const ru = document.documentElement.lang === 'ru';
+    const say = (en, translation) => ru ? translation : en;
+    let assets = [];
+    let loaded = false;
+    let failed = false;
+    let manual = false;
+
+    function note(text) {
+        const item = document.createElement('small');
+        item.textContent = text;
+        packages.append(item);
     }
+
+    function render() {
+        packages.replaceChildren();
+        if (failed) return note(say('Open GitHub below for the latest downloads.', 'Актуальные сборки доступны по ссылке на GitHub ниже.'));
+        if (!loaded) return note(say('Loading release…', 'Загружаем релиз…'));
+        const platform = select.value;
+        if (!platform) return note(say('Choose the computer you want to download for.', 'Выбери компьютер, для которого нужна сборка.'));
+        const mac = platform.startsWith('mac');
+        const builds = assets.filter(build => !platform.includes('-') ? build.os === platform : build.os + '-' + build.arch === platform);
+        if (platform === 'windows' || platform === 'linux') note(say('Choose a build for your processor.', 'Выбери сборку для своего процессора.'));
+        if (platform === 'mac') note(say('Check your chip in  → About This Mac.', 'Посмотри модель чипа в  → «Об этом Mac».'));
+        if (!builds.length) {
+            note(say('This release has no native package for ', 'В этом релизе нет сборки для ') + select.selectedOptions[0].text + '.');
+            return;
+        }
+        for (const [i, build] of builds.entries()) {
+            const link = document.createElement('a');
+            link.href = build.url;
+            const chip = build.os === 'mac' ? (build.arch === 'arm64' ? 'Apple Silicon' : 'Intel') : build.arch;
+            const format = build.format === 'deb' ? 'Debian/Ubuntu · DEB' :
+                build.format === 'tar.gz' ? say('Manual install · tar.gz','Ручная установка · tar.gz') : build.format.toUpperCase();
+            link.textContent = (i ? '' : say('Download','Скачать') + ' · ') + chip + ' · ' + format;
+            if (!i) link.className = 'primary';
+            packages.append(link);
+        }
+        if (mac) {
+            const help = document.createElement('a');
+            help.href = '#mac-help';
+            help.textContent = say('First launch on macOS', 'Первый запуск на macOS');
+            help.onclick = () => { document.querySelector('#mac-help').open = true; };
+            packages.append(help);
+        }
+    }
+
+    select.value = guessPlatform(navigator);
+    panel.querySelector('.platform-control').hidden = false;
+    select.addEventListener('change', () => { manual = true; render(); });
+    render();
+    navigator.userAgentData?.getHighEntropyValues?.(['architecture', 'bitness']).then(hints => {
+        if (!manual) { select.value = guessPlatform(navigator, hints); render(); }
+    }).catch(() => {});
+    try {
+        const res = await fetch('https://api.github.com/repos/' + repo + '/releases/latest');
+        if (!res.ok) throw Error('Release unavailable');
+        const release = await res.json();
+        const order = ['dmg','msi','deb','zip','tar.gz','jar'];
+        for (const asset of release.assets) {
+            const match = /-(macos|windows|linux)-(arm64|x64)\.(dmg|msi|deb|zip|tar\.gz|jar)$/i.exec(asset.name);
+            if (!match || !asset.browser_download_url.startsWith('https://github.com/' + repo + '/releases/download/')) continue;
+            const [, system, arch, format] = match;
+            assets.push({os: system === 'macos' ? 'mac' : system, arch, format, url: asset.browser_download_url});
+        }
+        assets.sort((a,b) => order.indexOf(a.format) - order.indexOf(b.format));
+        panel.querySelector('.version').textContent = release.tag_name;
+        loaded = true;
+    } catch { failed = true; }
+    render();
 }
 
 document.querySelectorAll('.download').forEach(loadDownloads);

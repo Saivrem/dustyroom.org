@@ -28,19 +28,32 @@
             <h2>A notebook for your pen.</h2>
             <p>Pick your paper and write with a pressure-sensitive pen. Save your pages as a TIFF notebook you can open
                 in other apps.</p>
-            <details class="download" data-product="notes">
-                <summary>Download <span>⌄</span></summary>
-                <div class="choices">
-                    <div class="assets"></div>
-                    <a href="https://github.com/Saivrem/yonaka-notes/releases/latest">View the latest release on GitHub
-                        ↗</a></div>
-            </details>
+            <section class="download" data-product="notes" aria-label="Downloads">
+                <div class="platform-control" hidden>
+                    <label for="platform">Platform</label>
+                    <select id="platform">
+                        <option value="">Choose a computer</option>
+                        <option value="mac">macOS</option>
+                        <option value="mac-arm64">macOS · Apple Silicon</option>
+                        <option value="mac-x64">macOS · Intel</option>
+                        <option value="windows">Windows</option>
+                        <option value="windows-x64">Windows · x64</option>
+                        <option value="windows-arm64">Windows · ARM64</option>
+                        <option value="linux">Linux</option>
+                        <option value="linux-x64">Linux · x64</option>
+                        <option value="linux-arm64">Linux · ARM64</option>
+                    </select>
+                    <span class="version"></span>
+                </div>
+                <div class="packages" aria-live="polite"></div>
+                <a class="release-link" href="https://github.com/Saivrem/yonaka-notes/releases/latest">All files on GitHub ↗</a>
+            </section>
         </div>
         <figure class="stage"><a href="../assets/notes.webp" aria-label="View the full-size screenshot"><img
                 class="screen" src="../assets/notes.webp"
                 alt="A handwritten Japanese practice page in Yonaka Notes"></a></figure>
     </article>
-    <details class="mac">
+    <details class="mac" id="mac-help">
         <summary>Opening the app on macOS <span>＋</span></summary>
         <p>The Apple Silicon build is not notarized by Apple. Download the DMG from the official release, drag the app
             into Applications and try opening it.</p>

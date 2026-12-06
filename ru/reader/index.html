@@ -28,18 +28,31 @@
             <h2>Две страницы — один разворот.</h2>
             <p>Выбирай направление чтения, подгоняй страницы под экран и возвращайся к любимым разворотам по
                 закладкам.</p>
-            <details class="download" data-product="reader">
-                <summary>Скачать <span>⌄</span></summary>
-                <div class="choices">
-                    <div class="assets"></div>
-                    <a href="https://github.com/Saivrem/yonaka-reader/releases/latest">Открыть релиз на GitHub ↗</a>
+            <section class="download" data-product="reader" aria-label="Скачать">
+                <div class="platform-control" hidden>
+                    <label for="platform">Платформа</label>
+                    <select id="platform">
+                        <option value="">Выбери компьютер</option>
+                        <option value="mac">macOS</option>
+                        <option value="mac-arm64">macOS · Apple Silicon</option>
+                        <option value="mac-x64">macOS · Intel</option>
+                        <option value="windows">Windows</option>
+                        <option value="windows-x64">Windows · x64</option>
+                        <option value="windows-arm64">Windows · ARM64</option>
+                        <option value="linux">Linux</option>
+                        <option value="linux-x64">Linux · x64</option>
+                        <option value="linux-arm64">Linux · ARM64</option>
+                    </select>
+                    <span class="version"></span>
                 </div>
-            </details>
+                <div class="packages" aria-live="polite"></div>
+                <a class="release-link" href="https://github.com/Saivrem/yonaka-reader/releases/latest">Все файлы на GitHub ↗</a>
+            </section>
         </div>
         <figure class="stage"><a aria-label="Открыть скриншот в полном размере" href="../../assets/reader.webp"><img
                 alt="Разворот манги в Yonaka Reader" class="screen" src="../../assets/reader.webp"></a></figure>
     </article>
-    <details class="mac">
+    <details class="mac" id="mac-help">
         <summary>Первый запуск на macOS <span>＋</span></summary>
         <p>Сборка для Apple Silicon распространяется без заверения Apple. Скачай DMG из официального релиза, перенеси
             приложение в «Программы» и попробуй открыть.</p>
