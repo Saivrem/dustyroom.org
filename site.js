@@ -34,9 +34,12 @@ async function loadDownloads(panel) {
     const repo = 'Saivrem/yonaka-' + panel.dataset.product;
     const select = panel.querySelector('select');
     const packages = panel.querySelector('.packages');
+    const macHelp = document.querySelector('#mac-help');
     const ru = document.documentElement.lang === 'ru';
     const say = (en, translation) => ru ? translation : en;
-    let assets = [];
+    const assets = [];
+    const platforms = new Map();
+    let detected = guessPlatform(navigator);
     let loaded = false;
     let failed = false;
     let manual = false;
@@ -48,19 +51,16 @@ async function loadDownloads(panel) {
     }
 
     function render() {
+        const platform = select.value;
+        const mac = platform.startsWith('mac-');
+        macHelp.hidden = !mac;
+        if (!mac) macHelp.open = false;
         packages.replaceChildren();
         if (failed) return note(say('Open GitHub below for the latest downloads.', 'Актуальные сборки доступны по ссылке на GitHub ниже.'));
         if (!loaded) return note(say('Loading release…', 'Загружаем релиз…'));
-        const platform = select.value;
         if (!platform) return note(say('Choose the computer you want to download for.', 'Выбери компьютер, для которого нужна сборка.'));
-        const mac = platform.startsWith('mac');
-        const builds = assets.filter(build => !platform.includes('-') ? build.os === platform : build.os + '-' + build.arch === platform);
-        if (platform === 'windows' || platform === 'linux') note(say('Choose a build for your processor.', 'Выбери сборку для своего процессора.'));
-        if (platform === 'mac') note(say('Check your chip in  → About This Mac.', 'Посмотри модель чипа в  → «Об этом Mac».'));
-        if (!builds.length) {
-            note(say('This release has no native package for ', 'В этом релизе нет сборки для ') + select.selectedOptions[0].text + '.');
-            return;
-        }
+        const builds = assets.filter(build => build.platform === platform);
+        if (!manual && detected === 'mac') note(say('Check your chip in  → About This Mac.', 'Посмотри модель чипа в  → «Об этом Mac».'));
         for (const [i, build] of builds.entries()) {
             const link = document.createElement('a');
             link.href = build.url;
@@ -75,17 +75,23 @@ async function loadDownloads(panel) {
             const help = document.createElement('a');
             help.href = '#mac-help';
             help.textContent = say('First launch on macOS', 'Первый запуск на macOS');
-            help.onclick = () => { document.querySelector('#mac-help').open = true; };
+            help.onclick = () => { macHelp.open = true; };
             packages.append(help);
         }
     }
 
-    select.value = guessPlatform(navigator);
-    panel.querySelector('.platform-control').hidden = false;
+    function selectDetected() {
+        if (manual) return;
+        const family = [...platforms.keys()].filter(id => id.startsWith(detected + '-'));
+        select.value = platforms.has(detected) ? detected : family.length === 1 ? family[0] : '';
+    }
+
     select.addEventListener('change', () => { manual = true; render(); });
     render();
     navigator.userAgentData?.getHighEntropyValues?.(['architecture', 'bitness']).then(hints => {
-        if (!manual) { select.value = guessPlatform(navigator, hints); render(); }
+        detected = guessPlatform(navigator, hints);
+        selectDetected();
+        render();
     }).catch(() => {});
     try {
         const res = await fetch('https://api.github.com/repos/' + repo + '/releases/latest');
@@ -93,13 +99,22 @@ async function loadDownloads(panel) {
         const release = await res.json();
         const order = ['dmg','msi','deb','zip','tar.gz','jar'];
         for (const asset of release.assets) {
-            const match = /-(macos|windows|linux)-(arm64|x64)\.(dmg|msi|deb|zip|tar\.gz|jar)$/i.exec(asset.name);
+            const match = /-(macos|windows|linux)-(arm64|x64)\.(dmg|msi|deb|zip|tar\.gz|jar)$/i.exec(asset.name.toLowerCase());
             if (!match || !asset.browser_download_url.startsWith('https://github.com/' + repo + '/releases/download/')) continue;
             const [, system, arch, format] = match;
-            assets.push({os: system === 'macos' ? 'mac' : system, arch, format, url: asset.browser_download_url});
+            const os = system === 'macos' ? 'mac' : system;
+            const platform = os + '-' + arch;
+            const name = {mac: 'macOS', windows: 'Windows', linux: 'Linux'}[os];
+            const cpu = os === 'mac' ? (arch === 'arm64' ? 'Apple Silicon' : 'Intel') : arch;
+            platforms.set(platform, name + ' · ' + cpu);
+            assets.push({os, arch, format, platform, url: asset.browser_download_url});
         }
         assets.sort((a,b) => order.indexOf(a.format) - order.indexOf(b.format));
         panel.querySelector('.version').textContent = release.tag_name;
+        for (const [id, label] of platforms) select.add(new Option(label, id));
+        selectDetected();
+        panel.querySelector('.platform-control').hidden = platforms.size === 0;
+        if (!platforms.size) throw Error('No platform packages');
         loaded = true;
     } catch { failed = true; }
     render();
