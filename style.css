@@ -503,3 +503,33 @@ summary::-webkit-details-marker {
         margin: 0
     }
 }
+
+.notes-preview .screen {
+    grid-area: 1 / 1;
+    width: 56%;
+    max-height: 88%;
+}
+
+.notes-preview .screen:first-child {
+    justify-self: start;
+    margin-left: 3%;
+    align-self: start;
+    margin-top: 2%;
+}
+
+.notes-preview .screen:last-child {
+    justify-self: end;
+    margin-right: 3%;
+    align-self: end;
+    margin-bottom: 2%;
+}
+
+.notes-gallery {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+.notes-gallery .stage a {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
