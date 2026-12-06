@@ -2,7 +2,10 @@ const root = document.documentElement;
 document.querySelector('#theme').addEventListener('click', () => {
     const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     root.dataset.theme = dark ? 'light' : 'dark';
-    try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+    try {
+        localStorage.setItem('theme', root.dataset.theme);
+    } catch {
+    }
 });
 
 function label(name) {
@@ -35,6 +38,8 @@ async function loadDownloads(menu) {
         }
         links.sort((a, b) => a.textContent.localeCompare(b.textContent));
         menu.querySelector('.assets').replaceChildren(...links);
-    } catch { /* The static latest-release link stays available. */ }
+    } catch { /* The static latest-release link stays available. */
+    }
 }
+
 document.querySelectorAll('.download').forEach(loadDownloads);
