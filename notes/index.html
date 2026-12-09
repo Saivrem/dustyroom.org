@@ -16,7 +16,14 @@
                                                                                                    alt="">Dustyroom</a>
         <div class="links"><a href="../reader/"><img alt="" src="../assets/reader-app.webp">Reader</a><a
                 aria-current="page" href="../notes/"><img alt="" src="../assets/notes-icon.webp">Notes</a>
-            <button id="theme" type="button" aria-label="Switch theme"><span aria-hidden="true">◐</span></button>
+            <div class="theme-picker">
+                <span aria-hidden="true">◐</span>
+                <select id="theme" aria-label="Theme">
+                    <option value="system">System default</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                </select>
+            </div>
         </div>
     </nav>
 </header>

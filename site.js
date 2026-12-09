@@ -1,9 +1,20 @@
 const root = document.documentElement;
-document.querySelector('#theme').addEventListener('click', () => {
-    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    root.dataset.theme = dark ? 'light' : 'dark';
+const themePicker = document.querySelector('#theme');
+themePicker.value = root.dataset.theme || 'system';
+themePicker.addEventListener('change', () => {
+    const theme = themePicker.value;
+    if (theme === 'system') {
+        delete root.dataset.theme;
+    } else {
+        root.dataset.theme = theme;
+    }
+
     try {
-        localStorage.setItem('theme', root.dataset.theme);
+        if (theme === 'system') {
+            localStorage.removeItem('theme');
+        } else {
+            localStorage.setItem('theme', theme);
+        }
     } catch {
     }
 });

@@ -16,7 +16,14 @@
                                                                                                      src="../../assets/dustyroom.svg">Dustyroom</a>
         <div class="links"><a href="../reader/"><img alt="" src="../../assets/reader-app.webp">Reader</a><a
                 aria-current="page" href="../notes/"><img alt="" src="../../assets/notes-icon.webp">Notes</a>
-            <button aria-label="Переключить тему" id="theme" type="button"><span aria-hidden="true">◐</span></button>
+            <div class="theme-picker">
+                <span aria-hidden="true">◐</span>
+                <select id="theme" aria-label="Тема оформления">
+                    <option value="system">Как в системе</option>
+                    <option value="light">Светлая</option>
+                    <option value="dark">Тёмная</option>
+                </select>
+            </div>
         </div>
     </nav>
 </header>
