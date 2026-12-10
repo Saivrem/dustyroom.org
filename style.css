@@ -423,6 +423,19 @@ summary::-webkit-details-marker {
     }
 }
 
+@media (max-width: 600px) {
+    footer, footer .languages, footer .footer-links {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    footer { gap: 12px; }
+    footer a { white-space: nowrap; }
+    footer .footer-links > span { display: none; }
+}
+
 @media (max-width: 380px) {
     .links img {
         display: none
