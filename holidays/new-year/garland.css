@@ -3,13 +3,10 @@
     isolation: isolate;
 }
 
-.new-year-garland, .new-year-snow {
+.new-year-garland {
     inset: 0;
     z-index: 2;
     pointer-events: none;
-}
-
-.new-year-garland {
     position: absolute;
     width: 100%;
     height: 100%;
@@ -50,101 +47,13 @@
     transform: scale(calc(.38 + .62 * var(--heat)));
 }
 
-.new-year-snow {
-    position: fixed;
-    display: var(--new-year-snow, none);
-    overflow: hidden;
-}
-
-.new-year-snow i {
-    opacity: 0;
-    position: absolute;
-    top: calc(-1 * var(--size));
-    width: var(--size);
-    height: var(--size);
-    background: url("snowflake.svg") var(--pattern) center / 500% 100% no-repeat;
-    animation: new-year-fall linear infinite;
-}
-
-:root[data-theme=dark] {
-    --new-year-glass: 100%;
-    --new-year-glass-dimming: .82;
-    --new-year-pulse: new-year-pulse;
-    --new-year-snow: block;
-}
-
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme]) {
-        --new-year-glass: 100%;
-        --new-year-glass-dimming: .82;
-        --new-year-pulse: new-year-pulse;
-        --new-year-snow: block;
-    }
-}
-
 @keyframes new-year-pulse {
     from { --new-year-phase: 0deg; }
     to { --new-year-phase: 360deg; }
 }
 
-@keyframes new-year-fall {
-    0% { transform: translate(0, 0); opacity: 0; }
-    15%, 75% { opacity: var(--flake-opacity); }
-    50% { transform: translate(var(--drift), 50vh); opacity: var(--flake-opacity); }
-    100% { transform: translate(-2px, 101vh); opacity: 0; }
-}
-
-@media (max-width: 600px) {
-    .new-year-snow i:nth-child(even) { display: none; }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .new-year-lamp { animation: none; --new-year-glass-dimming: 0; }
-    .new-year-snow { display: none; }
-}
-
-.snow-ledge {
-    position: absolute;
-    height: 1px;
-    z-index: 3;
-    pointer-events: none;
-}
-
-.snow-bank {
-    position: absolute;
-    bottom: 0;
-    height: 9px;
-    background: url("snowbanks.svg") var(--ridge) center / 500% 100% no-repeat;
-    transform-origin: bottom center;
-    transform: scale(0);
-}
-
-.snow-ledge.growing .snow-bank {
-    animation: accumulate var(--duration) ease-out forwards,
-               hold-snow 10s var(--duration);
-}
-
-@keyframes hold-snow {
-    from, to { opacity: 1; }
-}
-
-@keyframes accumulate {
-    from { transform: scale(.12, 0); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
-}
-
-.loose-flake {
-    position: absolute;
-    pointer-events: none;
-    background: url("snowflake.svg") var(--pattern) center / 500% 100% no-repeat;
-}
-
-.new-year-fragments {
-    position: fixed;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 3;
 }
 
 .wire-light {
@@ -180,6 +89,9 @@
 }
 .wire-arc { --sag: calc(var(--wire-load) + var(--wire-kick)); }
 .sagging-wire {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
     transform-box: fill-box;
     transform-origin: center top;
     transform: scaleY(calc(1 + var(--sag) / var(--depth)));

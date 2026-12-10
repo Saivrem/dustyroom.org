@@ -160,6 +160,6 @@ const inSeason = (today.getMonth() === 11 && today.getDate() >= 15)
 
 if (decorationMode === 'on' || (decorationMode === 'auto' && inSeason)) {
     const script = document.createElement('script');
-    script.src = new URL('holidays/new-year/garland.js', document.currentScript.src);
+    script.src = new URL('holidays/new-year/new-year.js', document.currentScript.src);
     document.head.append(script);
 }
