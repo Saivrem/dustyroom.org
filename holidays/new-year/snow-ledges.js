@@ -85,6 +85,54 @@ function startSnowLedges(garland, fragments, reduced) {
         fragments.drop(box, false);
     }
 
+    // Clip the complete pointer segment against the visible snow, even between mouse events.
+    function crosses(box, from, dx, dy) {
+        let enter = 0;
+        let leave = 1;
+        for (const [position, delta, min, max] of [
+            [from.clientX, dx, box.left - 1, box.right + 1],
+            [from.clientY, dy, box.top - 1, box.bottom + 1]
+        ]) {
+            if (!delta) {
+                if (position < min || position > max) return false;
+                continue;
+            }
+            const first = (min - position) / delta;
+            const last = (max - position) / delta;
+            enter = Math.max(enter, Math.min(first, last));
+            leave = Math.min(leave, Math.max(first, last));
+        }
+        return enter <= leave;
+    }
+
+    let previous;
+    function swipe(event) {
+        const from = previous;
+        previous = event;
+        if (!from || event.pointerType !== 'mouse' || from.pointerId !== event.pointerId || !enabled) return;
+        const dx = event.clientX - from.clientX;
+        const dy = event.clientY - from.clientY;
+        const length = Math.hypot(dx, dy);
+        if (!length) return;
+        const speed = length / Math.max(8, event.timeStamp - from.timeStamp);
+        const impulse = { x: dx / length, y: dy / length, distance: Math.min(68, 18 + 24 * speed) };
+        for (const bank of document.querySelectorAll('.growing .snow-bank, .growing .wire-bank')) {
+            const box = bank.getBoundingClientRect();
+            if (box.height < .8 || !crosses(box, from, dx, dy)) continue;
+            const arc = bank.closest('.wire-arc');
+            if (arc || bank.parentElement === ledges.get(header)) {
+                garland.shake(box.left + box.width / 2, arc);
+            }
+            fragments.drop(box, Boolean(arc), impulse);
+            bank.replaceWith(bank.cloneNode(true));
+        }
+    }
+    document.addEventListener('pointermove', swipe, { passive: true, capture: true });
+    const reset = () => { previous = null; };
+    document.documentElement.addEventListener('pointerleave', reset);
+    window.addEventListener('scroll', reset, { passive: true });
+    window.addEventListener('blur', reset);
+
     function syncTheme() {
         const theme = document.documentElement.dataset.theme;
         enabled = (theme ? theme === 'dark' : dark.matches) && !reduced.matches;
