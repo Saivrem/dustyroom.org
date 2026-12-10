@@ -1,0 +1,84 @@
+.new-year-header {
+    position: relative;
+    isolation: isolate;
+}
+
+.new-year-garland, .new-year-snow {
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.new-year-garland {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    color: color-mix(in srgb, var(--quiet) 75%, #42674d);
+}
+
+.new-year-bulb {
+    fill: color-mix(in srgb, currentColor var(--new-year-glass, 45%), #64605b);
+    animation: var(--new-year-pulse, none) 4.8s ease-in-out infinite;
+}
+
+.new-year-halo {
+    display: var(--new-year-snow, none);
+    animation: new-year-halo-fade 4.8s ease-in-out infinite;
+}
+
+.new-year-snow {
+    position: fixed;
+    display: var(--new-year-snow, none);
+    overflow: hidden;
+    color: #e2edf3;
+}
+
+.new-year-snow i {
+    position: absolute;
+    top: -6px;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: currentColor;
+    animation: new-year-fall 20s linear infinite;
+}
+
+:root[data-theme=dark] {
+    --new-year-glass: 100%;
+    --new-year-pulse: new-year-pulse;
+    --new-year-snow: block;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        --new-year-glass: 100%;
+        --new-year-pulse: new-year-pulse;
+        --new-year-snow: block;
+    }
+}
+
+@keyframes new-year-pulse {
+    0%, 100% { opacity: .18; }
+    50% { opacity: 1; }
+}
+
+@keyframes new-year-halo-fade {
+    0%, 100% { opacity: .04; }
+    45% { opacity: 1; }
+}
+
+@keyframes new-year-fall {
+    0% { transform: translate(0, 0); opacity: 0; }
+    15%, 75% { opacity: .64; }
+    50% { transform: translate(var(--drift), 50vh); }
+    100% { transform: translate(-2px, 101vh); opacity: 0; }
+}
+
+@media (max-width: 600px) {
+    .new-year-snow i:nth-child(even) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .new-year-bulb, .new-year-halo { animation: none; }
+    .new-year-snow { display: none; }
+}
