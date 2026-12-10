@@ -156,16 +156,96 @@
             });
         }
 
+        dropFragments(box, Boolean(arc));
+    }
+
+    function dropFragments(box, onWire) {
         const count = 2 + Math.floor(Math.random() * 3);
         for (let i = 0; i < count; i++) {
             const flake = document.createElement('i');
             flake.className = 'loose-flake';
-            const size = (arc ? 3 : 4) + Math.random() * 3;
+            const size = (onWire ? 3 : 4) + Math.random() * 3;
             flake.style.width = flake.style.height = size + 'px';
             flake.style.setProperty('--pattern', Math.floor(Math.random() * 5) * 25 + '%');
             release(flake, box.left + box.width * (i + .5) / count, box.top);
         }
     }
+
+    let previousPointer;
+    let touchedLamp;
+
+    function brush(lamp, horizontalSpeed) {
+        const arc = lamp.closest('.wire-arc');
+        const group = lamp.querySelector('.pendulum');
+        const matrix = new DOMMatrix(getComputedStyle(group).transform);
+        const initial = Math.atan2(matrix.b, matrix.a) * 180 / Math.PI;
+        group.getAnimations().forEach(animation => animation.cancel());
+
+        // Positive SVG rotation moves a hanging bulb to the left.
+        const impulse = -Math.sign(horizontalSpeed) * Math.min(32, 9 + 16 * Math.abs(horizontalSpeed));
+        const frames = [];
+        for (let i = 0; i <= 84; i++) {
+            const t = i / 30;
+            const phase = 2 * Math.PI * t / .78;
+            const angle = Math.exp(-1.85 * t) * (initial * Math.cos(phase) + impulse * Math.sin(phase));
+            frames.push({ transform: `rotate(${i === 84 ? 0 : angle}deg)` });
+        }
+        group.animate(frames, { duration: 2800, easing: 'linear' });
+
+        const bank = arc.querySelector('.wire-bank');
+        const box = bank.getBoundingClientRect();
+        const shed = enabled && wire.classList.contains('growing') && box.height >= .8;
+        const load = shed ? parseFloat(getComputedStyle(arc).getPropertyValue('--wire-load')) : 0;
+        if (shed) {
+            dropFragments(box, true);
+            sagAnimation(arc, 'load')?.cancel();
+            bank.replaceWith(bank.cloneNode(true));
+        }
+
+        sagAnimation(arc, 'rebound')?.cancel();
+        const kick = Math.abs(impulse) / 26;
+        arc.animate([load, kick, -kick * .45, kick * .15, 0].map(value => ({
+            '--wire-kick': String(value), easing: 'ease-in-out'
+        })), { id: 'rebound', duration: 800 });
+    }
+
+    function pointerMove(event) {
+        if (event.pointerType !== 'mouse' || reduced.matches) return;
+        const last = previousPointer;
+        previousPointer = event;
+        if (!last) return;
+        const dx = event.clientX - last.clientX;
+        const dy = event.clientY - last.clientY;
+        const distance = Math.hypot(dx, dy);
+        if (!distance) return;
+        const headerBox = wire.getBoundingClientRect();
+        if (Math.min(last.clientY, event.clientY) > headerBox.bottom ||
+            Math.max(last.clientY, event.clientY) < headerBox.top) {
+            touchedLamp = null;
+            return;
+        }
+        const bulbs = [...wire.querySelectorAll('.new-year-bulb')].map(glass => ({
+            glass, lamp: glass.closest('.new-year-lamp'), inverse: glass.getScreenCTM().inverse()
+        }));
+        const steps = Math.ceil(distance / 2);
+        const horizontalSpeed = dx / Math.max(8, event.timeStamp - last.timeStamp);
+        for (let i = 1; i <= steps; i++) {
+            const point = new DOMPoint(last.clientX + dx * i / steps, last.clientY + dy * i / steps);
+            const hit = bulbs.find(({glass, inverse}) => glass.isPointInFill(point.matrixTransform(inverse)))?.lamp;
+            if (hit && touchedLamp !== hit && horizontalSpeed) brush(hit, horizontalSpeed);
+            touchedLamp = hit;
+        }
+    }
+
+    function resetPointer() {
+        previousPointer = null;
+        touchedLamp = null;
+    }
+
+    document.addEventListener('pointermove', pointerMove, { passive: true });
+    document.documentElement.addEventListener('pointerleave', resetPointer);
+    window.addEventListener('blur', resetPointer);
+    window.addEventListener('scroll', resetPointer, { passive: true });
 
     wire.addEventListener('animationend', event => {
         const bank = event.target;
