@@ -121,7 +121,7 @@
         }
 
         snow.addEventListener('animationiteration', event => chooseFlake(event.target));
-        const flakeCount = 61;
+        const flakeCount = 300;
         for (let i = 0; i < flakeCount; i++) {
             const flake = document.createElement('i');
             const duration = (16 + Math.random() * 10) / .6;
