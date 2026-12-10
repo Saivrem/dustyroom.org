@@ -10,7 +10,7 @@
     position: absolute;
     width: 100%;
     height: 100%;
-    color: color-mix(in srgb, var(--quiet) 75%, #42674d);
+    color: color-mix(in srgb, var(--quiet) 52%, #53715e);
 }
 
 @property --new-year-phase {
@@ -26,6 +26,10 @@
 
 .new-year-bulb {
     opacity: calc(1 - var(--new-year-glass-dimming, 0) * (1 - var(--heat)));
+}
+
+.new-year-reflections {
+    opacity: calc(1 - .75 * var(--heat));
 }
 
 .new-year-filament {
@@ -90,7 +94,7 @@
 .wire-arc { --sag: calc(var(--wire-load) + var(--wire-kick)); }
 .sagging-wire {
     fill: none;
-    stroke: currentColor;
+    stroke: url(#new-year-wire) currentColor;
     stroke-width: 1.3;
     transform-box: fill-box;
     transform-origin: center top;
