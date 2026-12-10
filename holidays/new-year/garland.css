@@ -167,3 +167,23 @@
     .wire-light, .wire-bank { animation: none !important; }
     .wire-bank { transform: none !important; }
 }
+
+@property --wire-load {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+@property --wire-kick {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+.wire-arc { --sag: calc(var(--wire-load) + var(--wire-kick)); }
+.sagging-wire {
+    transform-box: fill-box;
+    transform-origin: center top;
+    transform: scaleY(calc(1 + var(--sag) / var(--depth)));
+}
+.wire-attachment {
+    translate: 0 calc(1px * var(--sag) * var(--weight));
+}

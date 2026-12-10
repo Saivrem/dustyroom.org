@@ -70,7 +70,7 @@
             const peak = outer ? logo.top - bounds.top + 9 : 18 + i * 3;
             const x = t => start + length * t;
             const y = t => -4 + 4 * (peak + 4) * t * (1 - t);
-            drawing += `<path d="M${start} -4 Q${x(.5)} ${2 * peak + 4} ${x(1)} -4"
+            drawing += `<g class="wire-arc" style="--depth:${peak + 4}"><path class="sagging-wire" d="M${start} -4 Q${x(.5)} ${2 * peak + 4} ${x(1)} -4"
                               fill="none" stroke="currentColor" stroke-width="1.3"/>`;
 
             const count = Math.max(2, Math.round(length / 78));
@@ -78,7 +78,7 @@
             const tSnow = (nearest + .55) / count;
             const slope = 4 * (peak + 4) * (1 - 2 * tSnow) / length;
             const hue = colors[(index + nearest) % colors.length];
-            drawing += `<g class="wire-arc">
+            drawing += `<g class="wire-attachment" style="--weight:${4 * tSnow * (1 - tSnow)}">
                 <g transform="translate(${x(tSnow)} ${y(tSnow)}) rotate(${Math.atan(slope) * 180 / Math.PI})">
                     <g class="wire-light" style="${timing(index + nearest)};color:${hue}">
                         <g class="wire-bank" style="--duration:${8 + 4 * Math.random()}s">
@@ -86,10 +86,10 @@
                             <path class="reflection" fill="currentColor" d="M-11 0Q0-2.3 11 0Q0 1-11 0Z"/>
                         </g>
                     </g>
-                </g>`;
+                </g></g>`;
             for (let j = 0; j < count; j++) {
                 const t = (j + .55) / count;
-                drawing += bulb(x(t), y(t), -12 + 26 * t, index++);
+                drawing += `<g class="wire-attachment" style="--weight:${4 * t * (1 - t)}">${bulb(x(t), y(t), -12 + 26 * t, index++)}</g>`;
             }
             drawing += `</g>`;
         }

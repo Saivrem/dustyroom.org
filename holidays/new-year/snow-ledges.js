@@ -39,9 +39,35 @@
     function rock(lamp, angle) {
         const group = lamp.querySelector('.pendulum');
         group.getAnimations().forEach(a => a.cancel());
-        group.animate([0, angle, -angle * .58, angle * .22, 0].map(degrees => ({
+        group.animate([0, angle, -angle * .65, angle * .34, -angle * .12, 0].map(degrees => ({
             transform: `rotate(${degrees}deg)`, easing: 'ease-in-out'
-        })), 1050);
+        })), 1550);
+    }
+
+    // The growing snow and the short rebound can overlap when a new bank starts.
+    function sagAnimation(arc, id) {
+        return arc.getAnimations().find(animation => animation.id === id);
+    }
+
+    wire.addEventListener('animationstart', event => {
+        if (event.animationName !== 'accumulate' || !event.target.matches('.wire-bank')) return;
+        const arc = event.target.closest('.wire-arc');
+        sagAnimation(arc, 'load')?.cancel();
+        const growth = event.target.getAnimations().find(a => a.animationName === 'accumulate');
+        if (!growth) return;
+        const load = arc.animate([{ '--wire-load': '0' }, { '--wire-load': '2' }], {
+            id: 'load', duration: growth.effect.getTiming().duration, easing: 'ease-out', fill: 'forwards'
+        });
+        load.startTime = growth.startTime;
+    });
+
+    function unload(arc) {
+        const depth = parseFloat(getComputedStyle(arc).getPropertyValue('--wire-load'));
+        sagAnimation(arc, 'load')?.cancel();
+        sagAnimation(arc, 'rebound')?.cancel();
+        arc.animate([depth, -depth * .3, depth * .12, 0].map(value => ({
+            '--wire-kick': String(value), easing: 'ease-in-out'
+        })), { id: 'rebound', duration: 800 });
     }
 
     function grow() {
@@ -49,7 +75,13 @@
             const active = enabled && !scrollTimer && visible.has(ledge);
             if (active && !ledge.classList.contains('growing')) arrangeBanks(ledge);
             ledge.classList.toggle('growing', active);
-            if (ledge === ledges.get(header)) wire.classList.toggle('growing', active);
+            if (ledge === ledges.get(header)) {
+                wire.classList.toggle('growing', active);
+                if (!active) wire.querySelectorAll('.wire-arc').forEach(arc => {
+                    sagAnimation(arc, 'load')?.cancel();
+                    if (!enabled || !visible.has(ledge)) sagAnimation(arc, 'rebound')?.cancel();
+                });
+            }
         }
     }
 
@@ -113,12 +145,13 @@
         if (box.height < .8 || box.bottom < 0 || box.top > innerHeight) return;
         const center = box.left + box.width / 2;
         const arc = bank.closest('.wire-arc');
+        if (arc) unload(arc);
         if (arc || bank.parentNode === ledges.get(header)) {
             const lamps = [...(arc || wire).querySelectorAll('.new-year-lamp')];
             const distance = lamp => Math.abs(lamp.getScreenCTM().e - center);
             lamps.sort((a, b) => distance(a) - distance(b));
             (arc ? lamps : lamps.slice(0, 2)).forEach((lamp, i) => {
-                const angle = arc ? 4.5 / (1 + .25 * i) : 3.5 / (1 + i);
+                const angle = arc ? 16 / (1 + .25 * i) : 12 / (1 + i);
                 rock(lamp, lamp.getScreenCTM().e < center ? -angle : angle);
             });
         }
