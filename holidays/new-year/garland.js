@@ -1,29 +1,44 @@
 (() => {
     const header = document.querySelector('header');
     const brand = header.querySelector('.brand');
-    const colors = ['#de5648', '#54a565', '#e8b43d', '#528fcb', '#e38b42'];
+    const colors = ['#e74739', '#40ad59', '#edbf2d', '#408ee0', '#ed842f'];
     const wire = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     wire.classList.add('new-year-garland');
     wire.setAttribute('aria-hidden', 'true');
 
+    const glassShape = 'M-1.65 3.2 C-2 4.6-4.15 5.5-4.15 7.6 C-4.15 10.2-2.15 13.4-.6 14.55 Q0 15 .6 14.55 C2.15 13.4 4.15 10.2 4.15 7.6 C4.15 5.5 2 4.6 1.65 3.2Z';
     const gradients = colors.map((color, i) => `
         <radialGradient id="new-year-glow-${i}">
-            <stop offset="0" stop-color="${color}" stop-opacity=".9"/>
-            <stop offset=".32" stop-color="${color}" stop-opacity=".5"/>
-            <stop offset=".68" stop-color="${color}" stop-opacity=".13"/>
+            <stop offset="0" stop-color="${color}" stop-opacity="1"/>
+            <stop offset=".32" stop-color="${color}" stop-opacity=".76"/>
+            <stop offset=".68" stop-color="${color}" stop-opacity=".22"/>
             <stop offset="1" stop-color="${color}" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="new-year-glass-${i}" cx=".32" cy=".34" r=".76"
+                        style="color:color-mix(in srgb, ${color} var(--new-year-glass, 55%), #605a56)">
+            <stop offset="0" stop-color="color-mix(in srgb, currentColor 55%, white)"/>
+            <stop offset=".45" stop-color="currentColor"/>
+            <stop offset="1" stop-color="color-mix(in srgb, currentColor 42%, #211f25)"/>
         </radialGradient>`).join('');
 
     function bulb(x, y, tilt, index) {
-        const color = colors[index % colors.length];
-        const delay = -(index * 1.7 % 4.8);
-        return `<g transform="translate(${x} ${y}) rotate(${tilt})" style="color:${color}">
-            <path d="M-1.7 0h3.4v3.7h-3.4z" fill="#506356"/>
-            <circle class="new-year-halo" cy="7" r="17" fill="url(#new-year-glow-${index % colors.length})"
-                    style="animation-delay:${delay}s"/>
-            <path class="new-year-bulb" style="animation-delay:${delay}s"
-                  d="M-1.7 3.2q-2.6 3.2-.5 6.6q2.2 4.2 4.4 0q2.1-3.4-.5-6.6z"/>
-            <path d="M-1 5.4v1.7" stroke="white" opacity=".55" stroke-linecap="round"/>
+        const shade = index % colors.length;
+        const scale = 1.12;
+        const delay = -(index * 2.12 % 6);
+        return `<g class="new-year-lamp" style="animation-delay:${delay}s" transform="translate(${x} ${y}) rotate(${tilt})">
+            <circle class="new-year-halo" cy="${8.1 * scale}" r="23" fill="url(#new-year-glow-${shade})"/>
+            <g transform="scale(${scale})">
+                <path d="M-1.7 0h3.4v3.7h-3.4z" fill="#506356"/>
+                <path class="new-year-bulb" fill="url(#new-year-glass-${shade})"
+                      d="${glassShape}"/>
+                <path d="M-.9 3.4L-2.1 8.1M.9 3.4l1.2 4.7" fill="none" stroke="#77654d" stroke-width=".28"/>
+                <path class="new-year-filament" d="M-2.1 8.1q.3-1 .6 0t.6 0t.6 0t.6 0t.6 0t.6 0t.6 0"
+                      fill="none" stroke-width=".46" stroke-linecap="round"/>
+                <g clip-path="url(#new-year-glass-clip)">
+                    <ellipse class="new-year-core" cy="8.1" rx="11" ry="14" fill="url(#new-year-heat)"/>
+                </g>
+                <path fill="none" d="M-1.3 4.9q-1.2 1.1-1 3" stroke="white" opacity=".78" stroke-linecap="round"/>
+            </g>
         </g>`;
     }
 
@@ -37,7 +52,14 @@
         const spans = width < 640 ? [first, width - first] : [first, middle * .51, middle * .49, last];
         let start = -5;
         let index = 0;
-        let drawing = `<defs>${gradients}</defs>`;
+        let drawing = `<defs>${gradients}
+            <clipPath id="new-year-glass-clip"><path d="${glassShape}"/></clipPath>
+            <radialGradient id="new-year-heat">
+                <stop offset=".43" stop-color="#fffdf2"/>
+                <stop offset=".67" stop-color="#fff4c9" stop-opacity=".78"/>
+                <stop offset="1" stop-color="#fff4c9" stop-opacity="0"/>
+            </radialGradient>
+        </defs>`;
 
         for (const [i, span] of spans.entries()) {
             const outer = i === 0 || i === spans.length - 1;
@@ -76,7 +98,7 @@
         const flakeCount = 48;
         for (let i = 0; i < flakeCount; i++) {
             const flake = document.createElement('i');
-            const duration = 16 + Math.random() * 10;
+            const duration = (16 + Math.random() * 10) / .6;
             flake.style.left = (i + Math.random()) * 100 / flakeCount + '%';
             flake.style.setProperty('--size', 2 + Math.random() * 2.5 + 'px');
             flake.style.setProperty('--drift', (Math.random() - .5) * 40 + 'px');
