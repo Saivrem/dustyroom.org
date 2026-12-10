@@ -21,23 +21,29 @@
             <stop offset="1" stop-color="color-mix(in srgb, currentColor 42%, #211f25)"/>
         </radialGradient>`).join('');
 
+    function timing(index) {
+        const period = 5.8 + (index * .137 % .4);
+        return `animation-delay:-${index * 2.12 % period}s;animation-duration:${period}s`;
+    }
+
     function bulb(x, y, tilt, index) {
         const shade = index % colors.length;
         const scale = 1.12;
-        const delay = -(index * 2.12 % 6);
-        return `<g class="new-year-lamp" style="animation-delay:${delay}s" transform="translate(${x} ${y}) rotate(${tilt})">
-            <circle class="new-year-halo" cy="${8.1 * scale}" r="23" fill="url(#new-year-glow-${shade})"/>
-            <g transform="scale(${scale})">
-                <path d="M-1.7 0h3.4v3.7h-3.4z" fill="#506356"/>
-                <path class="new-year-bulb" fill="url(#new-year-glass-${shade})"
-                      d="${glassShape}"/>
-                <path d="M-.9 3.4L-2.1 8.1M.9 3.4l1.2 4.7" fill="none" stroke="#77654d" stroke-width=".28"/>
-                <path class="new-year-filament" d="M-2.1 8.1q.3-1 .6 0t.6 0t.6 0t.6 0t.6 0t.6 0t.6 0"
-                      fill="none" stroke-width=".46" stroke-linecap="round"/>
-                <g clip-path="url(#new-year-glass-clip)">
-                    <ellipse class="new-year-core" cy="8.1" rx="11" ry="14" fill="url(#new-year-heat)"/>
+        return `<g class="new-year-lamp" style="${timing(index)}" transform="translate(${x} ${y}) rotate(${tilt})">
+            <g class="pendulum">
+                <circle class="new-year-halo" cy="${8.1 * scale}" r="23" fill="url(#new-year-glow-${shade})"/>
+                <g transform="scale(${scale})">
+                    <path d="M-1.7 0h3.4v3.7h-3.4z" fill="#506356"/>
+                    <path class="new-year-bulb" fill="url(#new-year-glass-${shade})"
+                          d="${glassShape}"/>
+                    <path d="M-.9 3.4L-2.1 8.1M.9 3.4l1.2 4.7" fill="none" stroke="#77654d" stroke-width=".28"/>
+                    <path class="new-year-filament" d="M-2.1 8.1q.3-1 .6 0t.6 0t.6 0t.6 0t.6 0t.6 0t.6 0"
+                          fill="none" stroke-width=".46" stroke-linecap="round"/>
+                    <g clip-path="url(#new-year-glass-clip)">
+                        <ellipse class="new-year-core" cy="8.1" rx="11" ry="14" fill="url(#new-year-heat)"/>
+                    </g>
+                    <path fill="none" d="M-1.3 4.9q-1.2 1.1-1 3" stroke="white" opacity=".78" stroke-linecap="round"/>
                 </g>
-                <path fill="none" d="M-1.3 4.9q-1.2 1.1-1 3" stroke="white" opacity=".78" stroke-linecap="round"/>
             </g>
         </g>`;
     }
@@ -67,15 +73,25 @@
             drawing += `<path d="M${start} -4 Q${x(.5)} ${2 * peak + 4} ${x(1)} -4"
                               fill="none" stroke="currentColor" stroke-width="1.3"/>`;
 
-            const a = .38, b = a + Math.min(.09, 17 / length);
-            drawing += `<path d="M${x(a)} ${y(a)} q4 -4 8 -2 L${x(b)} ${y(b)-1} L${x(a)} ${y(a)+.5}Z"
-                              fill="#f7faf9" stroke="#b8c5c6" stroke-width=".6"/>`;
-
             const count = Math.max(2, Math.round(length / 78));
+            const nearest = Math.floor(Math.random() * count);
+            const tSnow = (nearest + .55) / count;
+            const slope = 4 * (peak + 4) * (1 - 2 * tSnow) / length;
+            const hue = colors[(index + nearest) % colors.length];
+            drawing += `<g class="wire-arc">
+                <g transform="translate(${x(tSnow)} ${y(tSnow)}) rotate(${Math.atan(slope) * 180 / Math.PI})">
+                    <g class="wire-light" style="${timing(index + nearest)};color:${hue}">
+                        <g class="wire-bank" style="--duration:${8 + 4 * Math.random()}s">
+                            <path fill="#edf3f5" d="M-12 0C-9 0-8-2-5-2S0-4 3-3S8-.4 12 0Q0 1-12 0Z"/>
+                            <path class="reflection" fill="currentColor" d="M-11 0Q0-2.3 11 0Q0 1-11 0Z"/>
+                        </g>
+                    </g>
+                </g>`;
             for (let j = 0; j < count; j++) {
                 const t = (j + .55) / count;
                 drawing += bulb(x(t), y(t), -12 + 26 * t, index++);
             }
+            drawing += `</g>`;
         }
         wire.innerHTML = drawing;
     }

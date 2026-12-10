@@ -4,6 +4,10 @@
     const visible = new Set();
     const dark = matchMedia('(prefers-color-scheme: dark)');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const fragments = document.createElement('div');
+    fragments.className = 'new-year-fragments';
+    fragments.setAttribute('aria-hidden', 'true');
+    document.body.append(fragments);
     let enabled = false;
     let scrollTimer = 0;
 
@@ -30,11 +34,22 @@
         }
     }
 
+    const header = surfaces[0];
+    const wire = header.querySelector('.new-year-garland');
+    function rock(lamp, angle) {
+        const group = lamp.querySelector('.pendulum');
+        group.getAnimations().forEach(a => a.cancel());
+        group.animate([0, angle, -angle * .58, angle * .22, 0].map(degrees => ({
+            transform: `rotate(${degrees}deg)`, easing: 'ease-in-out'
+        })), 1050);
+    }
+
     function grow() {
         for (const ledge of ledges.values()) {
             const active = enabled && !scrollTimer && visible.has(ledge);
             if (active && !ledge.classList.contains('growing')) arrangeBanks(ledge);
             ledge.classList.toggle('growing', active);
+            if (ledge === ledges.get(header)) wire.classList.toggle('growing', active);
         }
     }
 
@@ -75,39 +90,75 @@
         visibility.observe(ledge);
     }
 
+    function release(flake, x, y) {
+        fragments.append(flake);
+        flake.style.left = x + 'px';
+        flake.style.top = y + 'px';
+        const spread = (Math.random() - .5) * 28;
+        const drift = spread + (Math.random() - .5) * 28;
+        const speed = innerHeight / (27 + Math.random() * 16);
+        const fallTime = Math.max(0, innerHeight - y + flake.offsetWidth + 4) / speed * 1000;
+        const duration = 220 + fallTime;
+        const end = `calc(100dvh - ${y}px + ${flake.offsetWidth + 2}px)`;
+        const flight = flake.animate([
+            { transform: 'translate(0, 0)', opacity: .85, easing: 'ease-out' },
+            { transform: `translate(${spread}px, -4px) rotate(12deg)`, opacity: .68, offset: 220 / duration },
+            { transform: `translate(${drift}px, ${end}) rotate(85deg)`, opacity: .68 }
+        ], { duration, fill: 'forwards' });
+        flight.onfinish = () => flake.remove();
+    }
+
     function scatter(bank) {
         const box = bank.getBoundingClientRect();
         if (box.height < .8 || box.bottom < 0 || box.top > innerHeight) return;
+        const center = box.left + box.width / 2;
+        const arc = bank.closest('.wire-arc');
+        if (arc || bank.parentNode === ledges.get(header)) {
+            const lamps = [...(arc || wire).querySelectorAll('.new-year-lamp')];
+            const distance = lamp => Math.abs(lamp.getScreenCTM().e - center);
+            lamps.sort((a, b) => distance(a) - distance(b));
+            (arc ? lamps : lamps.slice(0, 2)).forEach((lamp, i) => {
+                const angle = arc ? 4.5 / (1 + .25 * i) : 3.5 / (1 + i);
+                rock(lamp, lamp.getScreenCTM().e < center ? -angle : angle);
+            });
+        }
+
         const count = 2 + Math.floor(Math.random() * 3);
         for (let i = 0; i < count; i++) {
             const flake = document.createElement('i');
             flake.className = 'loose-flake';
-            const size = 4 + Math.random() * 3;
+            const size = (arc ? 3 : 4) + Math.random() * 3;
             flake.style.width = flake.style.height = size + 'px';
-            flake.style.left = bank.offsetLeft + (bank.offsetWidth - box.width) / 2 + box.width * (i + .5) / count + 'px';
             flake.style.setProperty('--pattern', Math.floor(Math.random() * 5) * 25 + '%');
-            bank.parentNode.append(flake);
-            const dx = (i - (count - 1) / 2) * (6 + Math.random() * 8);
-            const fall = 16 + Math.random() * 20;
-            const animation = flake.animate([
-                { transform: 'translateY(-2px)', opacity: .9 },
-                { transform: `translate(${dx * .5}px, -5px)`, opacity: .8, offset: .22 },
-                { transform: `translate(${dx}px, ${fall}px) rotate(45deg)`, opacity: 0 }
-            ], 550 + Math.random() * 250);
-            animation.onfinish = () => flake.remove();
+            release(flake, box.left + box.width * (i + .5) / count, box.top);
         }
     }
+
+    wire.addEventListener('animationend', event => {
+        const bank = event.target;
+        if (event.animationName !== 'hold-snow' || !bank.matches('.wire-bank') || !wire.classList.contains('growing')) return;
+        scatter(bank);
+        bank.replaceWith(bank.cloneNode(true));
+    });
 
     function syncTheme() {
         const theme = document.documentElement.dataset.theme;
         enabled = (theme ? theme === 'dark' : dark.matches) && !reduced.matches;
         for (const ledge of ledges.values()) ledge.hidden = !enabled;
+        if (!enabled) {
+            fragments.replaceChildren();
+            wire.querySelectorAll('.pendulum').forEach(group => group.getAnimations().forEach(a => a.cancel()));
+        }
         grow();
     }
 
     window.addEventListener('scroll', () => {
         if (!enabled) return;
         if (!scrollTimer) {
+            if (wire.classList.contains('growing')) {
+                wire.querySelectorAll('.wire-bank').forEach(scatter);
+                wire.classList.remove('growing');
+            }
             for (const ledge of visible) {
                 ledge.querySelectorAll('.snow-bank').forEach(scatter);
                 ledge.classList.remove('growing');

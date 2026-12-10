@@ -138,3 +138,32 @@
     pointer-events: none;
     background: url("snowflake.svg") var(--pattern) center / 500% 100% no-repeat;
 }
+
+.new-year-fragments {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.wire-light {
+    --heat: calc((1 - cos(var(--new-year-phase))) / 2);
+    animation: var(--new-year-pulse, none) 6s linear infinite;
+}
+.wire-bank {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+}
+.reflection { opacity: calc(.85 * var(--heat)); }
+:root[data-theme=dark] .wire-bank { transform: scale(0); }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .wire-bank { transform: scale(0); }
+}
+.new-year-garland.growing .wire-bank {
+    animation: accumulate var(--duration) ease-out forwards, hold-snow 10s var(--duration);
+}
+@media (prefers-reduced-motion: reduce) {
+    .wire-light, .wire-bank { animation: none !important; }
+    .wire-bank { transform: none !important; }
+}
