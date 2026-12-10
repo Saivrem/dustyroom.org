@@ -1,0 +1,101 @@
+.new-year-header {
+    position: relative;
+    isolation: isolate;
+}
+
+.new-year-garland {
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    color: color-mix(in srgb, var(--quiet) 75%, #42674d);
+}
+
+@property --new-year-phase {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: 0deg;
+}
+
+.new-year-lamp {
+    --heat: calc((1 - cos(var(--new-year-phase))) / 2);
+    animation: var(--new-year-pulse, none) 6s linear infinite;
+}
+
+.new-year-bulb {
+    opacity: calc(1 - var(--new-year-glass-dimming, 0) * (1 - var(--heat)));
+}
+
+.new-year-filament {
+    stroke: color-mix(in srgb, #fffbe3 calc(var(--heat) * 100%), #826b54);
+}
+
+.new-year-core, .new-year-halo {
+    display: var(--new-year-snow, none);
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: var(--heat);
+}
+
+.new-year-core {
+    transform: scale(calc(.2 + .8 * var(--heat)), calc(.025 + .975 * var(--heat)));
+}
+
+.new-year-halo {
+    transform: scale(calc(.38 + .62 * var(--heat)));
+}
+
+@keyframes new-year-pulse {
+    from { --new-year-phase: 0deg; }
+    to { --new-year-phase: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .new-year-lamp { animation: none; --new-year-glass-dimming: 0; }
+}
+
+.wire-light {
+    --heat: calc((1 - cos(var(--new-year-phase))) / 2);
+    animation: var(--new-year-pulse, none) 6s linear infinite;
+}
+.wire-bank {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+}
+.reflection { opacity: calc(.85 * var(--heat)); }
+:root[data-theme=dark] .wire-bank { transform: scale(0); }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .wire-bank { transform: scale(0); }
+}
+.new-year-garland.growing .wire-bank {
+    animation: accumulate var(--duration) ease-out forwards, hold-snow 10s var(--duration);
+}
+@media (prefers-reduced-motion: reduce) {
+    .wire-light, .wire-bank { animation: none !important; }
+    .wire-bank { transform: none !important; }
+}
+
+@property --wire-load {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+@property --wire-kick {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+.wire-arc { --sag: calc(var(--wire-load) + var(--wire-kick)); }
+.sagging-wire {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    transform-box: fill-box;
+    transform-origin: center top;
+    transform: scaleY(calc(1 + var(--sag) / var(--depth)));
+}
+.wire-attachment {
+    translate: 0 calc(1px * var(--sag) * var(--weight));
+}

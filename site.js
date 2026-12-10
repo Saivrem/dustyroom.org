@@ -152,3 +152,14 @@ async function loadDownloads(panel) {
 }
 
 document.querySelectorAll('.download').forEach(loadDownloads);
+
+const decorationMode = window.siteConfig?.newYearDecoration;
+const today = new Date();
+const inSeason = (today.getMonth() === 11 && today.getDate() >= 15)
+    || (today.getMonth() === 0 && today.getDate() <= 7);
+
+if (decorationMode === 'on' || (decorationMode === 'auto' && inSeason)) {
+    const script = document.createElement('script');
+    script.src = new URL('holidays/new-year/new-year.js', document.currentScript.src);
+    document.head.append(script);
+}

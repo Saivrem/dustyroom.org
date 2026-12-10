@@ -1,0 +1,18 @@
+@import url("garland.css");
+@import url("snow.css");
+
+:root[data-theme=dark] {
+    --new-year-glass: 100%;
+    --new-year-glass-dimming: .82;
+    --new-year-pulse: new-year-pulse;
+    --new-year-snow: block;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        --new-year-glass: 100%;
+        --new-year-glass-dimming: .82;
+        --new-year-pulse: new-year-pulse;
+        --new-year-snow: block;
+    }
+}
