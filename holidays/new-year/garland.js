@@ -46,11 +46,8 @@
         const width = wire.clientWidth;
         const bounds = header.getBoundingClientRect();
         const logo = brand.getBoundingClientRect();
-        const first = Math.min(width * .52, (logo.left - bounds.left + 45) * 2);
-        const last = Math.min(width * .52, 420);
-        const middle = width - first - last;
-        const spans = width < 640 ? [first, width - first] : [first, middle * .51, middle * .49, last];
-        let start = -5;
+        const spanCount = width < 640 ? 2 : 4;
+        const length = width / spanCount;
         let index = 0;
         let drawing = `<defs>${gradients}
             <clipPath id="new-year-glass-clip"><path d="${glassShape}"/></clipPath>
@@ -61,9 +58,9 @@
             </radialGradient>
         </defs>`;
 
-        for (const [i, span] of spans.entries()) {
-            const outer = i === 0 || i === spans.length - 1;
-            const length = span + (i === spans.length - 1 ? 10 : 0);
+        for (let i = 0; i < spanCount; i++) {
+            const start = i * length;
+            const outer = i === 0 || i === spanCount - 1;
             const peak = outer ? logo.top - bounds.top + 9 : 18 + i * 3;
             const x = t => start + length * t;
             const y = t => -4 + 4 * (peak + 4) * t * (1 - t);
@@ -79,7 +76,6 @@
                 const t = (j + .55) / count;
                 drawing += bulb(x(t), y(t), -12 + 26 * t, index++);
             }
-            start += length;
         }
         wire.innerHTML = drawing;
     }
