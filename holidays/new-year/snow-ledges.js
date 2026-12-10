@@ -174,20 +174,38 @@
     let previousPointer;
     let touchedLamp;
 
+    function readAngle(group) {
+        const matrix = new DOMMatrix(getComputedStyle(group).transform);
+        return Math.atan2(matrix.b, matrix.a) * 180 / Math.PI;
+    }
+
     function brush(lamp, horizontalSpeed) {
         const arc = lamp.closest('.wire-arc');
         const group = lamp.querySelector('.pendulum');
-        const matrix = new DOMMatrix(getComputedStyle(group).transform);
-        const initial = Math.atan2(matrix.b, matrix.a) * 180 / Math.PI;
-        group.getAnimations().forEach(animation => animation.cancel());
+        const initial = readAngle(group);
+        const swing = group.getAnimations()[0];
+        let velocity = 0;
+        if (swing) {
+            const now = swing.currentTime ?? 0;
+            const earlier = Math.max(0, now - 4);
+            if (now > earlier) {
+                swing.currentTime = earlier;
+                velocity = (initial - readAngle(group)) * 1000 / (now - earlier);
+            }
+            swing.cancel();
+        }
 
-        // Positive SVG rotation moves a hanging bulb to the left.
+        // The input changes velocity instantaneously; the angle stays continuous.
+        const frequency = 2 * Math.PI / .78;
+        const damping = 1.85;
         const impulse = -Math.sign(horizontalSpeed) * Math.min(32, 9 + 16 * Math.abs(horizontalSpeed));
+        const nextVelocity = Math.max(-400, Math.min(400, velocity + frequency * impulse));
+        const sine = (nextVelocity + damping * initial) / frequency;
         const frames = [];
         for (let i = 0; i <= 84; i++) {
             const t = i / 30;
-            const phase = 2 * Math.PI * t / .78;
-            const angle = Math.exp(-1.85 * t) * (initial * Math.cos(phase) + impulse * Math.sin(phase));
+            const phase = frequency * t;
+            const angle = Math.exp(-damping * t) * (initial * Math.cos(phase) + sine * Math.sin(phase));
             frames.push({ transform: `rotate(${i === 84 ? 0 : angle}deg)` });
         }
         group.animate(frames, { duration: 2800, easing: 'linear' });
